@@ -1,9 +1,9 @@
 import express from 'express';
-import { MOVE_ERROR, createGame } from '../game/game.js';
+import { MOVE_ERROR, createGame, previewTiles } from '../game/game.js';
 import { securityHeaders, serveClient } from './client.js';
 import { createGameView } from './gameView.js';
 import { createLimiters } from './limits.js';
-import { parseMove } from './moves.js';
+import { parseMove, parseTiles } from './moves.js';
 import { rules } from './rules.js';
 import { createToken, hashToken } from './tokens.js';
 
@@ -86,6 +86,18 @@ export function createApp({
     const saved = await store.save({ id: found.id, game, version: found.version });
     if (!saved) return sendError(res, 409, 'GAME_CHANGED');
     res.json({ move, game: createGameView({ ...found, game }) });
+  });
+
+  // Tiles that cannot be played are normal while a word is being laid, so that is not an error.
+  app.post('/api/games/:token/preview', async (req, res) => {
+    const tiles = parseTiles(req.body);
+    if (!tiles) return sendError(res, 400, 'INVALID_REQUEST');
+
+    const found = await store.findByToken(hashToken(req.params.token));
+    if (!found) return sendError(res, 404, 'GAME_NOT_FOUND');
+
+    const { move } = previewTiles(found.game, found.player, tiles);
+    res.json({ total: move?.total ?? null });
   });
 
   if (clientDirectory) app.use(serveClient(clientDirectory));

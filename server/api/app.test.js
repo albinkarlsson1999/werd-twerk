@@ -232,6 +232,43 @@ describe('making moves', () => {
   });
 });
 
+describe('previewing points', () => {
+  const preview = (token, body) => post(`/games/${token}/preview`, body);
+
+  test('answers with the points and leaves the game as it was', async () => {
+    const [first] = await startGame();
+    const before = (await get(`/games/${first}`)).body;
+
+    expect(await preview(first, { tiles: os })).toMatchObject({ status: 200, body: { total: 3 } });
+    expect((await get(`/games/${first}`)).body).toEqual(before);
+  });
+
+  test('has no points for tiles that cannot be played there', async () => {
+    const [first] = await startGame();
+
+    expect(await preview(first, { tiles: [os[0]] })).toMatchObject({
+      status: 200,
+      body: { total: null },
+    });
+  });
+
+  test('does not tell whether the word is in the dictionary', async () => {
+    const [first] = await startGame();
+    const { body } = await preview(first, { tiles: [tile(7, 7, 'S'), tile(7, 8, 'O')] });
+
+    expect(body).toEqual({ total: 3 });
+  });
+
+  test('rejects malformed tiles and unknown games', async () => {
+    const [first] = await startGame();
+
+    expect((await preview(first, undefined)).status).toBe(400);
+    expect((await preview(first, { tiles: 'OS' })).status).toBe(400);
+    expect((await preview(first, { tiles: Array(8).fill(os[0]) })).status).toBe(400);
+    expect((await preview('unknown', { tiles: os })).status).toBe(404);
+  });
+});
+
 describe('errors', () => {
   test('answers 404 with JSON for unknown addresses', async () => {
     expect(await get('/nothing')).toMatchObject({

@@ -29,5 +29,7 @@ export const createGame = () => request('/games', { method: 'POST' })
 export const joinGame = (inviteCode) =>
   request('/games/join', { method: 'POST', body: { inviteCode } })
 export const fetchGame = (token) => request(`/games/${encodeURIComponent(token)}`)
+export const previewMove = (token, tiles) =>
+  request(`/games/${encodeURIComponent(token)}/preview`, { method: 'POST', body: { tiles } })
 export const sendMove = (token, move) =>
   request(`/games/${encodeURIComponent(token)}/moves`, { method: 'POST', body: move })

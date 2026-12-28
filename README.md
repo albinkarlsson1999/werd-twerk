@@ -106,7 +106,7 @@ Uppdatera spelet genom att köra `git pull` och sedan samma kommando igen.
 ## Så spelar du
 
 1. Dra en bricka till brädet, eller klicka på den och sedan på en ruta. Dra den vidare för att flytta den. Klicka på den eller dra ut den från brädet för att ta tillbaka den.
-2. Klicka på **Lägg ord** när ordet är klart. En blank bricka får sin bokstav när du lägger den.
+2. Knappen **Lägg ord** visar hur många poäng draget ger, även när du planerar på motståndarens tur. Den säger inte om ordet finns i ordlistan. Klicka på den när ordet är klart. En blank bricka får sin bokstav när du lägger den.
 3. På mobilen zoomar du brädet genom att nypa med två fingrar eller klicka på **Zooma in**. Dina brickor ligger kvar längst ner.
 4. Sidan uppdateras av sig själv när motståndaren har gjort sitt drag.
 

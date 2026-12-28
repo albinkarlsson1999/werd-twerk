@@ -12,6 +12,7 @@ import { moveTile, shuffle, syncRack } from '../lib/rack.js'
 import { getSavedGames, saveGame } from '../lib/savedGames.js'
 import { useDrag } from '../lib/useDrag.js'
 import { useGame } from '../lib/useGame.js'
+import { usePreview } from '../lib/usePreview.js'
 import { useZoom } from '../lib/useZoom.js'
 
 const RESULTS = { won: 'Du vann!', lost: 'Du förlorade', draw: 'Oavgjort' }
@@ -52,6 +53,9 @@ export function GamePage({ token, rules }) {
     setRack(nextRack)
     setPlaced(game.status === 'active' ? placed.filter(isStillPlaced) : [])
   }
+
+  const tiles = placed.map(({ row, col, letter, isBlank }) => ({ row, col, letter, isBlank }))
+  const points = usePreview(token, game?.board, tiles)
 
   if (fatalError) {
     return (
@@ -119,7 +123,6 @@ export function GamePage({ token, rules }) {
   }
 
   async function play() {
-    const tiles = placed.map(({ row, col, letter, isBlank }) => ({ row, col, letter, isBlank }))
     await makeMove({ type: 'play', tiles }, ({ move }) => moveMessage(move))
   }
 
@@ -136,6 +139,7 @@ export function GamePage({ token, rules }) {
   }
 
   const status = offline ? { kind: 'error', text: 'Ingen kontakt med servern. Försöker igen …' } : notice
+  const playLabel = points === null ? 'Lägg ord' : `Lägg ord · ${points} poäng`
   const hint = game.yourTurn
     ? 'Dra dina brickor till brädet.'
     : 'Väntar på motståndaren. Du kan planera ditt nästa ord så länge.'
@@ -211,7 +215,7 @@ export function GamePage({ token, rules }) {
               disabled={!canMove || placed.length === 0}
               onClick={play}
             >
-              {sending ? 'Skickar …' : 'Lägg ord'}
+              {sending ? 'Skickar …' : playLabel}
             </button>
             {placed.length > 0 ? (
               <button type="button" className="button" disabled={sending} onClick={recall}>

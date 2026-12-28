@@ -53,21 +53,36 @@ const nextTurn = (game, changes) => ({
 
 const isLetter = (letter) => letter !== BLANK && Object.hasOwn(TILES, letter);
 
+// Checks everything about the tiles except the words they form.
+function checkTiles(game, player, tiles) {
+  if (!tiles.every(({ letter }) => isLetter(letter))) return { reason: MOVE_ERROR.INVALID_LETTER };
+
+  const remainingRack = removeFromRack(
+    game.players[player].rack,
+    tiles.map(({ letter, isBlank }) => (isBlank ? BLANK : letter)),
+  );
+  if (!remainingRack) return { reason: MOVE_ERROR.TILES_NOT_IN_RACK };
+
+  const placement = validatePlacement(game.board, tiles);
+  return placement.valid ? { remainingRack } : { reason: placement.reason };
+}
+
+// What the tiles would give, without playing them. Works on the opponent's turn too, and does not
+// tell whether the words are valid.
+export function previewTiles(game, player, tiles) {
+  if (game.status !== 'active') return fail(MOVE_ERROR.GAME_OVER);
+
+  const { reason } = checkTiles(game, player, tiles);
+  return reason ? fail(reason) : { ok: true, move: scoreMove(game.board, tiles) };
+}
+
 // isValidWord is passed in, so the rules do not depend on a particular dictionary.
 export function playTiles(game, player, tiles, isValidWord) {
   const turnError = findTurnError(game, player);
   if (turnError) return fail(turnError);
-  if (!tiles.every(({ letter }) => isLetter(letter))) return fail(MOVE_ERROR.INVALID_LETTER);
 
-  const { rack, score } = game.players[player];
-  const remainingRack = removeFromRack(
-    rack,
-    tiles.map(({ letter, isBlank }) => (isBlank ? BLANK : letter)),
-  );
-  if (!remainingRack) return fail(MOVE_ERROR.TILES_NOT_IN_RACK);
-
-  const placement = validatePlacement(game.board, tiles);
-  if (!placement.valid) return fail(placement.reason);
+  const { reason, remainingRack } = checkTiles(game, player, tiles);
+  if (reason) return fail(reason);
 
   const move = scoreMove(game.board, tiles);
   const invalidWords = move.words.map(({ word }) => word).filter((word) => !isValidWord(word));
@@ -79,7 +94,7 @@ export function playTiles(game, player, tiles, isValidWord) {
     bag: remaining,
     players: updatePlayer(game.players, player, {
       rack: [...remainingRack, ...drawn],
-      score: score + move.total,
+      score: game.players[player].score + move.total,
     }),
   });
   return { ok: true, game: finishIfOver(nextGame), move };

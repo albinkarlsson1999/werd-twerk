@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { MOVE_ERROR, createGame, exchange, pass, playTiles } from './game.js';
+import { MOVE_ERROR, createGame, exchange, pass, playTiles, previewTiles } from './game.js';
 import { PLACEMENT_ERROR } from './placement.js';
 
 const tile = (row, col, letter, isBlank = false) => ({ row, col, letter, isBlank });
@@ -33,6 +33,42 @@ describe('createGame', () => {
   test('lets chance decide who starts', () => {
     expect(createGame(() => 0).currentPlayer).toBe(0);
     expect(createGame((max) => max - 1).currentPlayer).toBe(1);
+  });
+});
+
+describe('previewTiles', () => {
+  test('gives the same points as playing the tiles', () => {
+    const game = gameWithRacks('KATTXYZ');
+    const played = playTiles(game, 0, katt, anyWord);
+
+    expect(previewTiles(game, 0, katt)).toEqual({ ok: true, move: played.move });
+  });
+
+  test('works on the opponent\'s turn, so the next word can be planned', () => {
+    const game = { ...gameWithRacks('KATTXYZ'), currentPlayer: 1 };
+
+    expect(previewTiles(game, 0, katt).move.total).toBe(12);
+  });
+
+  test('counts a blank tile as zero', () => {
+    const tiles = [tile(7, 7, 'K', true), ...katt.slice(1)];
+
+    // Without the 3 points for K, and with the same bonus squares.
+    expect(previewTiles(gameWithRacks('_ATTXYZ'), 0, tiles).move.total).toBeLessThan(12);
+  });
+
+  test.each([
+    ['tiles with a gap', 'KATTXYZ', [katt[0], katt[2]], PLACEMENT_ERROR.HAS_GAP],
+    ['tiles the player does not have', 'KATXXYZ', katt, MOVE_ERROR.TILES_NOT_IN_RACK],
+    ['a letter that does not exist', 'KATTXYZ', [tile(7, 7, '?')], MOVE_ERROR.INVALID_LETTER],
+  ])('gives no points for %s', (_, rack, tiles, reason) => {
+    expect(previewTiles(gameWithRacks(rack), 0, tiles)).toEqual({ ok: false, reason });
+  });
+
+  test('gives no points when the game is over', () => {
+    const game = { ...gameWithRacks('KATTXYZ'), status: 'finished' };
+
+    expect(previewTiles(game, 0, katt).reason).toBe(MOVE_ERROR.GAME_OVER);
   });
 });
 

@@ -10,6 +10,8 @@ const isTile = (tile) =>
   typeof tile.letter === 'string' &&
   typeof tile.isBlank === 'boolean';
 
+const hasTiles = ({ tiles }) => isListOf(tiles, isTile);
+
 const isString = (value) => typeof value === 'string';
 
 // Each move type checks the shape of the request and then lets the game rules decide.
@@ -17,7 +19,7 @@ const MOVES = new Map([
   [
     'play',
     {
-      isWellFormed: ({ tiles }) => isListOf(tiles, isTile),
+      isWellFormed: hasTiles,
       run: (game, player, { tiles }, isValidWord) => playTiles(game, player, tiles, isValidWord),
     },
   ],
@@ -31,6 +33,9 @@ const MOVES = new Map([
   ['pass', { isWellFormed: () => true, run: (game, player) => pass(game, player) }],
   ['resign', { isWellFormed: () => true, run: (game, player) => resign(game, player) }],
 ]);
+
+// Returns the tiles, or null if the request is malformed.
+export const parseTiles = (body) => (hasTiles(body ?? {}) ? body.tiles : null);
 
 // Returns a function that makes the move, or null if the request is malformed.
 export function parseMove(body, isValidWord) {
