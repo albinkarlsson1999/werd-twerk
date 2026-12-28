@@ -9,7 +9,7 @@ Projektet är också mitt första repo där jag använder Claude Code, så det s
 - Backend: Node.js med Express
 - Databas: MySQL
 - Frontend: React med Vite
-- Tester: Vitest (ej installerat ännu)
+- Tester: Vitest
 - Ordvalidering: svensk ordlista från yeager/hunspell-sv (sv_SE, LGPL-3.0), expanderad till en platt ordlista vid byggsteget. Egennamn filtreras bort.
 
 ## Struktur
@@ -20,7 +20,7 @@ Projektet är också mitt första repo där jag använder Claude Code, så det s
 ## Kommandon
 - Starta frontend (utveckling): `npm run dev`
 - Bygga frontend: `npm run build`
-- Tester: `npm test` (ej installerat ännu)
+- Tester: `npm test` (i `server/`)
 
 ## Konventioner
 - Kod och variabelnamn på engelska.
