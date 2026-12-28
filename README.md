@@ -9,7 +9,7 @@ Ett ordspel för två spelare i webbläsaren, där man turas om att lägga ord p
 Under utveckling, går inte att spela ännu.
 
 - [x] Grundstruktur: React-klienten når Express-servern
-- [ ] Spelregler med tester
+- [x] Spelregler med tester
   - [x] Brickpåse
   - [x] Bräde med bonusrutor
   - [x] Giltig placering av brickor
@@ -17,11 +17,24 @@ Under utveckling, går inte att spela ännu.
   - [x] Brickställ och byte av brickor
   - [x] Poäng
   - [x] Turordning, pass och byte
-  - [ ] Spelslut och slutpoäng
+  - [x] Spelslut och slutpoäng
 - [ ] Svensk ordlista
 - [ ] Databas
 - [ ] API för partier och drag
 - [ ] Spelvy
+
+## Spelregler
+
+- Varje spelare har sju brickor. Påsen innehåller 100, varav två blanka som kan bli valfri bokstav men ger 0 poäng.
+- Första ordet ska täcka mittrutan. Senare drag ska ligga intill brickor på brädet.
+- Alla ord som bildas måste finnas i ordlistan, och alla ger poäng.
+- Bonusrutor gäller bara i det drag då de täcks. Bokstavsbonus räknas före ordbonus.
+- Den som lägger alla sju brickor i ett drag får 40 extra poäng.
+- I stället för att lägga ett ord kan man passa, eller byta brickor om minst sju finns kvar i påsen.
+- Partiet slutar när påsen är tom och en spelare har lagt sin sista bricka, efter tre pass i rad, eller när någon ger upp.
+- Om partiet slutar utan att någon ger upp dras poängen för kvarvarande brickor av. Den som blev av med alla sina brickor får motståndarens avdrag som pluspoäng.
+
+Reglerna finns som testade funktioner på servern, men är inte kopplade till spelvyn eller ordlistan ännu.
 
 ## Teknik
 

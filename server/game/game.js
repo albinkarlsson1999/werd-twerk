@@ -1,4 +1,5 @@
 import { createBoard } from './board.js';
+import { finishByResignation, finishIfOver } from './ending.js';
 import { PLACEMENT_ERROR, placeTiles, validatePlacement } from './placement.js';
 import { RACK_SIZE, removeFromRack } from './rack.js';
 import { scoreMove } from './scoring.js';
@@ -29,6 +30,8 @@ export function createGame(random = secureRandom) {
     currentPlayer: random(2),
     consecutivePasses: 0,
     status: 'active',
+    winner: null,
+    endReason: null,
   };
 }
 
@@ -79,7 +82,7 @@ export function playTiles(game, player, tiles, isValidWord) {
       score: score + move.total,
     }),
   });
-  return { ok: true, game: nextGame, move };
+  return { ok: true, game: finishIfOver(nextGame), move };
 }
 
 export function exchange(game, player, letters, random = secureRandom) {
@@ -103,5 +106,13 @@ export function pass(game, player) {
   const turnError = findTurnError(game, player);
   if (turnError) return fail(turnError);
 
-  return { ok: true, game: nextTurn(game, { consecutivePasses: game.consecutivePasses + 1 }) };
+  const nextGame = nextTurn(game, { consecutivePasses: game.consecutivePasses + 1 });
+  return { ok: true, game: finishIfOver(nextGame) };
+}
+
+// Unlike other moves, a player may resign on the opponent's turn too.
+export function resign(game, player) {
+  if (game.status !== 'active') return fail(MOVE_ERROR.GAME_OVER);
+
+  return { ok: true, game: finishByResignation(game, player) };
 }
