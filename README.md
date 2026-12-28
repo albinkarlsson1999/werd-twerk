@@ -6,7 +6,7 @@ Ett ordspel för två spelare i webbläsaren, där man turas om att lägga ord p
 
 ## Status
 
-Går att spela på den egna datorn. Spelet är inte publicerat på nätet ännu.
+Färdigt att spela. Spelet körs på min hemserver, bakom en inloggning, och är inte öppet för allmänheten.
 
 - [x] Grundstruktur: React-klienten når Express-servern
 - [x] Spelregler med tester
@@ -22,6 +22,7 @@ Går att spela på den egna datorn. Spelet är inte publicerat på nätet ännu.
 - [x] Databas
 - [x] API för partier och drag
 - [x] Spelvy
+- [x] Publicering på hemserver
 
 ## Spelregler
 
@@ -87,13 +88,20 @@ npm --prefix server start
 
 ### Köra på en hemserver
 
-Spelet kan köras med Docker bakom en Cloudflare Tunnel. Fyll i `DB_PASSWORD` och `TUNNEL_TOKEN` i `.env` och kör:
+Spelet kan köras med Docker bakom en Cloudflare Tunnel, utan att någon port öppnas i routern.
+
+1. Skapa en inloggning i Cloudflare Access för spelets adress. Gör det först, annars är spelet öppet för alla.
+2. Skapa en tunnel och låt den peka på `http://app:3000`.
+3. Kopiera `.env.example` till `.env` och fyll i `DB_PASSWORD` och `TUNNEL_TOKEN`. Byt inte `DB_PASSWORD` efter första starten, för databasen behåller det gamla lösenordet.
+4. Starta:
 
 ```bash
 docker compose --profile server up -d --build
 ```
 
-I Cloudflare ska tunneln peka på `http://app:3000`. Uppdatera spelet genom att köra `git pull` och sedan samma kommando igen.
+Kontrollera i ett privat fönster att inloggningen visas. Den som blir inbjuden behöver logga in innan inbjudningslänken öppnas.
+
+Uppdatera spelet genom att köra `git pull` och sedan samma kommando igen.
 
 ## Så spelar du
 
