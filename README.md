@@ -15,7 +15,7 @@ Under utveckling, går inte att spela ännu.
   - [x] Giltig placering av brickor
   - [x] Ord som bildas av ett drag
   - [x] Brickställ och byte av brickor
-  - [ ] Poäng
+  - [x] Poäng
   - [ ] Turordning, pass och byte
   - [ ] Spelslut och slutpoäng
 - [ ] Svensk ordlista
