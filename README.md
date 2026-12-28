@@ -74,6 +74,17 @@ npm --prefix client run dev
 
 Öppna http://localhost:5173 och klicka på **Nytt parti**. Öppna inbjudningslänken i ett annat fönster för att spela mot dig själv.
 
+### Köra som i drift
+
+Servern kan leverera den byggda klienten själv, så att allt ligger på samma adress:
+
+```bash
+npm --prefix client run build
+npm --prefix server start
+```
+
+Öppna http://localhost:3000. Ligger servern bakom en proxy ska `TRUSTED_PROXIES` i `.env` vara antalet proxyservrar, så att varje besökare räknas för sig. En besökare kan skapa 20 partier i timmen och göra 300 anrop i minuten.
+
 ## Så spelar du
 
 1. Klicka på en bricka och sedan på en ruta. Klicka på brickan igen för att ta tillbaka den.

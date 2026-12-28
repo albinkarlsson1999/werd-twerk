@@ -2,6 +2,7 @@ const list = new Intl.ListFormat('sv', { type: 'conjunction' })
 
 const ERRORS = {
   NO_CONNECTION: 'Kunde inte nå servern. Kontrollera anslutningen och försök igen.',
+  TOO_MANY_REQUESTS: 'För många försök på kort tid. Vänta en stund och försök igen.',
   GAME_NOT_FOUND: 'Partiet finns inte. Kontrollera att hela länken kom med.',
   INVITE_NOT_FOUND: 'Inbjudan gäller inte längre. Den kan redan ha använts.',
   GAME_CHANGED: 'Partiet hann ändras. Försök igen.',
