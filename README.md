@@ -85,6 +85,16 @@ npm --prefix server start
 
 Öppna http://localhost:3000. Ligger servern bakom en proxy ska `TRUSTED_PROXIES` i `.env` vara antalet proxyservrar, så att varje besökare räknas för sig. En besökare kan skapa 20 partier i timmen och göra 300 anrop i minuten.
 
+### Köra på en hemserver
+
+Spelet kan köras med Docker bakom en Cloudflare Tunnel. Fyll i `DB_PASSWORD` och `TUNNEL_TOKEN` i `.env` och kör:
+
+```bash
+docker compose --profile server up -d --build
+```
+
+I Cloudflare ska tunneln peka på `http://app:3000`. Uppdatera spelet genom att köra `git pull` och sedan samma kommando igen.
+
 ## Så spelar du
 
 1. Klicka på en bricka och sedan på en ruta. Klicka på brickan igen för att ta tillbaka den.
