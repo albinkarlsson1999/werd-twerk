@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { LinkForm } from '../components/LinkForm.jsx'
 import { Logo } from '../components/Logo.jsx'
 import { createGame } from '../lib/api.js'
 import { errorMessage } from '../lib/messages.js'
 import { forgetGame, getSavedGames, saveGame } from '../lib/savedGames.js'
 
 const formatDate = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'medium', timeStyle: 'short' })
+
+const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches
 
 export function StartPage({ rules }) {
   const [games, setGames] = useState(getSavedGames)
@@ -72,6 +75,8 @@ export function StartPage({ rules }) {
           </p>
         </section>
       )}
+
+      {isInstalled() && <LinkForm />}
     </main>
   )
 }

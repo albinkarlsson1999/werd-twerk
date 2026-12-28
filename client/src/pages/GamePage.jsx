@@ -166,6 +166,12 @@ export function GamePage({ token, rules }) {
         {(active || offline) && (
           <p className={`notice ${status ? `notice-${status.kind}` : ''}`}>{status?.text ?? hint}</p>
         )}
+        {/* An installed app has no reload button, and a login that has expired needs one. */}
+        {offline && (
+          <button type="button" className="link-button" onClick={() => window.location.reload()}>
+            Ladda om sidan
+          </button>
+        )}
       </div>
 
       {active && !game.opponent.joined && inviteCode && <InvitePanel inviteCode={inviteCode} />}

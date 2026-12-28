@@ -112,6 +112,13 @@ Uppdatera spelet genom att köra `git pull` och sedan samma kommando igen.
 
 Länken till ditt parti är hemlig: den som har den kan spela som du.
 
+### Lägga spelet på hemskärmen
+
+- **Android (Chrome):** öppna menyn och välj **Lägg till på startskärmen** eller **Installera app**.
+- **iPhone (Safari):** tryck på dela-knappen och välj **Lägg till på hemskärmen**.
+
+På iPhone delar appen inte partier med Safari. Kopiera länken till partiet i Safari och klistra in den på appens startsida. Gör likadant med inbjudningar, eftersom länkar alltid öppnas i Safari.
+
 ### Andra kommandon
 
 | Kommando | Gör |

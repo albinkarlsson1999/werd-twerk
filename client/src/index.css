@@ -273,6 +273,16 @@ input {
   padding: 0.6rem 0;
 }
 
+.link-form {
+  width: 100%;
+  text-align: left;
+}
+
+.link-form .notice-error {
+  margin: 0.75rem 0 0;
+  color: var(--error);
+}
+
 .hint {
   color: var(--muted);
   font-size: 0.9rem;
@@ -377,6 +387,10 @@ input {
   color: var(--text);
 }
 
+.messages {
+  text-align: center;
+}
+
 .notice {
   color: var(--muted);
   text-align: center;
@@ -409,17 +423,18 @@ input {
   border-color: var(--accent);
 }
 
-.invite p {
+.invite p,
+.link-form p {
   margin: 0.25rem 0 0.75rem;
   color: var(--muted);
 }
 
-.invite-row {
+.field-row {
   display: flex;
   gap: 0.5rem;
 }
 
-.invite input {
+.field-row input {
   flex: 1;
   min-width: 0;
   padding: 0.5rem 0.75rem;
@@ -684,6 +699,7 @@ input {
     margin-top: 0.5rem;
   }
 
+  .messages,
   .notice {
     text-align: left;
   }

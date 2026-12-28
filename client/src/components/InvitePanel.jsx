@@ -19,7 +19,7 @@ export function InvitePanel({ inviteCode }) {
     <section className="panel invite">
       <h2>Bjud in din motståndare</h2>
       <p>Skicka länken till den du vill spela mot. Den fungerar en gång.</p>
-      <div className="invite-row">
+      <div className="field-row">
         <input
           ref={input}
           readOnly
