@@ -31,7 +31,8 @@ Projektet är också mitt första repo där jag använder Claude Code, så det s
 
 ## Arbetssätt för Claude
 - Förklara din plan innan större ändringar, och vänta på godkännande.
-- Ge mig en uppgift i taget. Jag skriver gärna koden själv, och du ger tips när jag fastnar.
+- Du skriver all kod. Jag använder projektet för att lära mig prompta. Ta ett steg i taget.
+- Håll README:n uppdaterad när något ändras, och låt det framgå tydligt att Claude Code skriver all kod.
 - Förklara vad kod gör när du föreslår den, så att jag lär mig av den.
 - Lägg inte till nya beroenden utan att fråga.
 - Visa SQL-förslaget innan databasschemat ändras.
