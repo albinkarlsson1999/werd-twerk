@@ -2,6 +2,7 @@ import express from 'express';
 import { MOVE_ERROR, createGame } from '../game/game.js';
 import { createGameView } from './gameView.js';
 import { parseMove } from './moves.js';
+import { rules } from './rules.js';
 import { createToken, hashToken } from './tokens.js';
 
 const sendError = (res, status, code, details = {}) =>
@@ -21,6 +22,10 @@ export function createApp({ store, isValidWord, newGame = createGame }) {
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  app.get('/api/rules', (req, res) => {
+    res.json(rules);
   });
 
   app.post('/api/games', async (req, res) => {

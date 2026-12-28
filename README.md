@@ -6,7 +6,7 @@ Ett ordspel för två spelare i webbläsaren, där man turas om att lägga ord p
 
 ## Status
 
-Under utveckling, går inte att spela ännu.
+Går att spela på den egna datorn. Spelet är inte publicerat på nätet ännu.
 
 - [x] Grundstruktur: React-klienten når Express-servern
 - [x] Spelregler med tester
@@ -21,7 +21,7 @@ Under utveckling, går inte att spela ännu.
 - [x] Svensk ordlista
 - [x] Databas
 - [x] API för partier och drag
-- [ ] Spelvy
+- [x] Spelvy
 
 ## Spelregler
 
@@ -34,7 +34,7 @@ Under utveckling, går inte att spela ännu.
 - Partiet slutar när påsen är tom och en spelare har lagt sin sista bricka, efter tre pass i rad, eller när någon ger upp.
 - Om partiet slutar utan att någon ger upp dras poängen för kvarvarande brickor av. Den som blev av med alla sina brickor får motståndarens avdrag som pluspoäng.
 
-Reglerna finns som testade funktioner på servern, och används av API:t med den svenska ordlistan. De är inte kopplade till någon spelvy ännu.
+Reglerna finns som testade funktioner på servern, och används av API:t med den svenska ordlistan.
 
 ## Teknik
 
@@ -72,7 +72,15 @@ npm --prefix server run dev
 npm --prefix client run dev
 ```
 
-Öppna http://localhost:5173. Sidan ska visa "Servern är igång".
+Öppna http://localhost:5173 och klicka på **Nytt parti**. Öppna inbjudningslänken i ett annat fönster för att spela mot dig själv.
+
+## Så spelar du
+
+1. Klicka på en bricka och sedan på en ruta. Klicka på brickan igen för att ta tillbaka den.
+2. Klicka på **Lägg ord** när ordet är klart. En blank bricka får sin bokstav när du lägger den.
+3. Sidan uppdateras av sig själv när motståndaren har gjort sitt drag.
+
+Länken till ditt parti är hemlig: den som har den kan spela som du.
 
 ### Andra kommandon
 
@@ -92,6 +100,7 @@ Varje spelare får en egen hemlig nyckel (`token`) i stället för ett konto. Da
 
 | Anrop | Gör |
 | --- | --- |
+| `GET /api/rules` | Visar bonusrutorna och vad varje bricka är värd |
 | `POST /api/games` | Skapar ett parti. Svarar med `token` och en `inviteCode` till motståndaren |
 | `POST /api/games/join` | Går med i ett parti med `{ "inviteCode": "..." }`. Koden fungerar en gång |
 | `GET /api/games/:token` | Visar partiet, men aldrig motståndarens brickor |
@@ -115,7 +124,9 @@ Ett drag är något av följande:
 - `server/storage/`: lagring av partier i MySQL, och i minnet för tester
 - `server/migrations/`: databasschemat som numrerade SQL-filer
 - `database/`: skript som skapar testdatabasen
-- `client/`: React-frontend
+- `client/src/pages/`: startsidan, inbjudan och partiet
+- `client/src/components/`: bräde, brickor, dialoger och poängtavla
+- `client/src/lib/`: anrop till API:t, texter och sparade partier
 - `CLAUDE.md`: projektets instruktioner till Claude Code
 
 ## Så används Claude Code

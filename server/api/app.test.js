@@ -56,6 +56,17 @@ test('GET /health answers ok', async () => {
   expect(await get('/health')).toMatchObject({ status: 200, body: { status: 'ok' } });
 });
 
+test('GET /rules describes the board and the tiles, including Å, Ä and Ö', async () => {
+  const { status, body } = await get('/rules');
+
+  expect(status).toBe(200);
+  expect(body.bonuses).toHaveLength(15);
+  expect(body.bonuses[0][2]).toBe('TW');
+  expect(body.bonuses[7][7]).toBeNull();
+  expect(body.points).toMatchObject({ A: 1, Å: 4, Ä: 4, Ö: 4, _: 0 });
+  expect(body).toMatchObject({ rackSize: 7, blank: '_' });
+});
+
 describe('starting a game', () => {
   test('gives the two players different secret tokens', async () => {
     const [first, second] = await startGame();
