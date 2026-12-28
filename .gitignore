@@ -11,3 +11,6 @@ dist/
 
 # Loggfiler
 *.log
+
+# Ordlistan byggs med npm run build:words
+server/data/

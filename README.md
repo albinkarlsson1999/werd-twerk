@@ -18,7 +18,7 @@ Under utveckling, går inte att spela ännu.
   - [x] Poäng
   - [x] Turordning, pass och byte
   - [x] Spelslut och slutpoäng
-- [ ] Svensk ordlista
+- [x] Svensk ordlista
 - [ ] Databas
 - [ ] API för partier och drag
 - [ ] Spelvy
@@ -52,6 +52,7 @@ git clone https://github.com/albinkarlsson1999/werd-twerk.git
 cd werd-twerk
 npm --prefix server install
 npm --prefix client install
+npm --prefix server run build:words
 ```
 
 Starta sedan servern och klienten i varsin terminal från projektroten:
@@ -67,7 +68,8 @@ npm --prefix client run dev
 
 | Kommando | Gör |
 | --- | --- |
-| `npm --prefix server test` | Kör testerna för spelreglerna |
+| `npm --prefix server test` | Kör serverns tester |
+| `npm --prefix server run build:words` | Laddar ner och bygger ordlistan |
 | `npm --prefix client run build` | Bygger klienten |
 | `npm --prefix client run lint` | Letar efter vanliga kodfel |
 
@@ -75,6 +77,7 @@ npm --prefix client run dev
 
 - `server/`: Express-backend
 - `server/game/`: spelreglerna, som rena funktioner med tester
+- `server/dictionary/`: bygger och läser in ordlistan
 - `client/`: React-frontend
 - `CLAUDE.md`: projektets instruktioner till Claude Code
 
@@ -89,4 +92,12 @@ npm --prefix client run dev
 
 ## Ordlista och licens
 
-Ordvalideringen ska bygga på den svenska ordlistan från `yeager/hunspell-sv` (sv_SE), som används under LGPL-3.0. Ordlistan ingår inte i repot ännu.
+Ordvalideringen bygger på den svenska ordlistan från [yeager/hunspell-sv](https://github.com/yeager/hunspell-sv) (sv_SE), som är licensierad under [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html). Copyright © 2003–2015 Göran Andersson, med senare tillägg i hunspell-sv.
+
+Ordlistan ingår inte i repot. `npm --prefix server run build:words` laddar ner den i låsta versioner och bearbetar den till en lista med ett ord per rad:
+
+- Alla böjningar skrivs ut, till exempel *katt*, *katten* och *kattens*.
+- Egennamn, förkortningar och ord med tecken som saknas bland brickorna (som *é*, *q* och *w*) tas bort.
+- Senare tillägg i hunspell-sv tas bara med om de har böjningar. De övriga är till stor del ortnamn skrivna med liten bokstav.
+
+Sammansatta ord godkänns bara om de står i ordlistan.

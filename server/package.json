@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "dev": "node --watch index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "build:words": "node scripts/build-words.js"
   },
   "keywords": [],
   "author": "",
