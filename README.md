@@ -19,7 +19,7 @@ Under utveckling, går inte att spela ännu.
   - [x] Turordning, pass och byte
   - [x] Spelslut och slutpoäng
 - [x] Svensk ordlista
-- [ ] Databas
+- [x] Databas
 - [x] API för partier och drag
 - [ ] Spelvy
 
@@ -41,11 +41,11 @@ Reglerna finns som testade funktioner på servern, och används av API:t med den
 - **Frontend:** React med Vite
 - **Backend:** Node.js med Express
 - **Tester:** Vitest
-- **Databas:** MySQL (planerad)
+- **Databas:** MySQL 8.4 i Docker
 
 ## Kom igång
 
-Du behöver Node.js och npm. Projektet utvecklas med Node.js 24.
+Du behöver Node.js, npm och Docker. Projektet utvecklas med Node.js 24.
 
 ```bash
 git clone https://github.com/albinkarlsson1999/werd-twerk.git
@@ -53,9 +53,19 @@ cd werd-twerk
 npm --prefix server install
 npm --prefix client install
 npm --prefix server run build:words
+cp .env.example .env
 ```
 
-Starta sedan servern och klienten i varsin terminal från projektroten:
+Välj ett lösenord och skriv in det som `DB_PASSWORD` i `.env`. Starta sedan databasen och skapa tabellerna:
+
+```bash
+docker compose up -d --wait
+npm --prefix server run migrate
+```
+
+Databasen går bara att nå från den egna datorn, på port 3308.
+
+Starta servern och klienten i varsin terminal från projektroten:
 
 ```bash
 npm --prefix server run dev
@@ -68,14 +78,17 @@ npm --prefix client run dev
 
 | Kommando | Gör |
 | --- | --- |
-| `npm --prefix server test` | Kör serverns tester |
+| `npm --prefix server test` | Kör serverns tester, utan databas |
+| `npm --prefix server run test:db` | Kör testerna mot MySQL, i en egen testdatabas |
+| `npm --prefix server run migrate` | Kör nya migreringar |
+| `docker compose stop` | Stoppar databasen utan att ta bort partierna |
 | `npm --prefix server run build:words` | Laddar ner och bygger ordlistan |
 | `npm --prefix client run build` | Bygger klienten |
 | `npm --prefix client run lint` | Letar efter vanliga kodfel |
 
 ## API
 
-Varje spelare får en egen hemlig nyckel (`token`) i stället för ett konto. Partier sparas bara i minnet ännu och försvinner när servern startas om.
+Varje spelare får en egen hemlig nyckel (`token`) i stället för ett konto. Databasen innehåller bara hashar av nycklarna.
 
 | Anrop | Gör |
 | --- | --- |
@@ -99,7 +112,9 @@ Ett drag är något av följande:
 - `server/game/`: spelreglerna, som rena funktioner med tester
 - `server/dictionary/`: bygger och läser in ordlistan
 - `server/api/`: API:t och vad varje spelare får se
-- `server/storage/`: lagring av partier
+- `server/storage/`: lagring av partier i MySQL, och i minnet för tester
+- `server/migrations/`: databasschemat som numrerade SQL-filer
+- `database/`: skript som skapar testdatabasen
 - `client/`: React-frontend
 - `CLAUDE.md`: projektets instruktioner till Claude Code
 

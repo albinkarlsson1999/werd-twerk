@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+      MYSQL_DATABASE: ${DB_NAME:?Copy .env.example to .env first}
+      MYSQL_USER: ${DB_USER:?Copy .env.example to .env first}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      # Only reachable from this computer
+      - '127.0.0.1:${DB_PORT:-3308}:3306'
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/create-test-database.sh:/docker-entrypoint-initdb.d/create-test-database.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  db-data:
