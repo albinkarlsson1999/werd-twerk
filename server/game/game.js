@@ -1,0 +1,107 @@
+import { createBoard } from './board.js';
+import { PLACEMENT_ERROR, placeTiles, validatePlacement } from './placement.js';
+import { RACK_SIZE, removeFromRack } from './rack.js';
+import { scoreMove } from './scoring.js';
+import { BLANK, TILES, createTileBag, drawTiles, exchangeTiles, secureRandom } from './tileBag.js';
+
+export const MOVE_ERROR = {
+  GAME_OVER: 'GAME_OVER',
+  NOT_YOUR_TURN: 'NOT_YOUR_TURN',
+  INVALID_LETTER: 'INVALID_LETTER',
+  TILES_NOT_IN_RACK: 'TILES_NOT_IN_RACK',
+  INVALID_WORDS: 'INVALID_WORDS',
+  BAG_TOO_SMALL: 'BAG_TOO_SMALL',
+};
+
+const fail = (reason, details = {}) => ({ ok: false, reason, ...details });
+
+export function createGame(random = secureRandom) {
+  const first = drawTiles(createTileBag(random), RACK_SIZE);
+  const second = drawTiles(first.remaining, RACK_SIZE);
+
+  return {
+    board: createBoard(),
+    bag: second.remaining,
+    players: [
+      { rack: first.drawn, score: 0 },
+      { rack: second.drawn, score: 0 },
+    ],
+    currentPlayer: random(2),
+    consecutivePasses: 0,
+    status: 'active',
+  };
+}
+
+function findTurnError(game, player) {
+  if (game.status !== 'active') return MOVE_ERROR.GAME_OVER;
+  if (game.currentPlayer !== player) return MOVE_ERROR.NOT_YOUR_TURN;
+  return null;
+}
+
+const updatePlayer = (players, index, changes) =>
+  players.map((player, i) => (i === index ? { ...player, ...changes } : player));
+
+const nextTurn = (game, changes) => ({
+  ...game,
+  consecutivePasses: 0,
+  ...changes,
+  currentPlayer: 1 - game.currentPlayer,
+});
+
+const isLetter = (letter) => letter !== BLANK && Object.hasOwn(TILES, letter);
+
+// isValidWord is passed in, so the rules do not depend on a particular dictionary.
+export function playTiles(game, player, tiles, isValidWord) {
+  const turnError = findTurnError(game, player);
+  if (turnError) return fail(turnError);
+  if (!tiles.every(({ letter }) => isLetter(letter))) return fail(MOVE_ERROR.INVALID_LETTER);
+
+  const { rack, score } = game.players[player];
+  const remainingRack = removeFromRack(
+    rack,
+    tiles.map(({ letter, isBlank }) => (isBlank ? BLANK : letter)),
+  );
+  if (!remainingRack) return fail(MOVE_ERROR.TILES_NOT_IN_RACK);
+
+  const placement = validatePlacement(game.board, tiles);
+  if (!placement.valid) return fail(placement.reason);
+
+  const move = scoreMove(game.board, tiles);
+  const invalidWords = move.words.map(({ word }) => word).filter((word) => !isValidWord(word));
+  if (invalidWords.length > 0) return fail(MOVE_ERROR.INVALID_WORDS, { words: invalidWords });
+
+  const { drawn, remaining } = drawTiles(game.bag, tiles.length);
+  const nextGame = nextTurn(game, {
+    board: placeTiles(game.board, tiles),
+    bag: remaining,
+    players: updatePlayer(game.players, player, {
+      rack: [...remainingRack, ...drawn],
+      score: score + move.total,
+    }),
+  });
+  return { ok: true, game: nextGame, move };
+}
+
+export function exchange(game, player, letters, random = secureRandom) {
+  const turnError = findTurnError(game, player);
+  if (turnError) return fail(turnError);
+  if (letters.length === 0) return fail(PLACEMENT_ERROR.NO_TILES);
+  if (game.bag.length < RACK_SIZE) return fail(MOVE_ERROR.BAG_TOO_SMALL);
+
+  const remainingRack = removeFromRack(game.players[player].rack, letters);
+  if (!remainingRack) return fail(MOVE_ERROR.TILES_NOT_IN_RACK);
+
+  const { drawn, remaining } = exchangeTiles(game.bag, letters, random);
+  const nextGame = nextTurn(game, {
+    bag: remaining,
+    players: updatePlayer(game.players, player, { rack: [...remainingRack, ...drawn] }),
+  });
+  return { ok: true, game: nextGame };
+}
+
+export function pass(game, player) {
+  const turnError = findTurnError(game, player);
+  if (turnError) return fail(turnError);
+
+  return { ok: true, game: nextTurn(game, { consecutivePasses: game.consecutivePasses + 1 }) };
+}
