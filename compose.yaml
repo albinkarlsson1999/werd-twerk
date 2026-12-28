@@ -1,6 +1,8 @@
 services:
   db:
     image: mysql:8.4
+    # Uses much less memory. The default settings are meant for far bigger databases.
+    command: --performance-schema=OFF --innodb-buffer-pool-size=64M --mysqlx=OFF
     restart: unless-stopped
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
