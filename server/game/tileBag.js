@@ -44,7 +44,9 @@ function shuffle(tiles, random) {
   return shuffled;
 }
 
-export function createTileBag(random = (max) => randomInt(max)) {
+export const secureRandom = (max) => randomInt(max);
+
+export function createTileBag(random = secureRandom) {
   const tiles = Object.entries(TILES).flatMap(([letter, { count }]) =>
     Array(count).fill(letter),
   );
@@ -57,4 +59,12 @@ export function drawTiles(bag, count) {
     throw new RangeError(`Invalid tile count: ${count}`);
   }
   return { drawn: bag.slice(0, count), remaining: bag.slice(count) };
+}
+
+// Draws first and returns the old tiles afterwards, so a player cannot get the same tiles back.
+export function exchangeTiles(bag, returned, random = secureRandom) {
+  if (bag.length < returned.length) throw new RangeError('Not enough tiles in the bag');
+
+  const { drawn, remaining } = drawTiles(bag, returned.length);
+  return { drawn, remaining: shuffle([...remaining, ...returned], random) };
 }

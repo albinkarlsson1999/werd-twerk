@@ -14,7 +14,7 @@ Under utveckling, går inte att spela ännu.
   - [x] Bräde med bonusrutor
   - [x] Giltig placering av brickor
   - [x] Ord som bildas av ett drag
-  - [ ] Brickställ och byte av brickor
+  - [x] Brickställ och byte av brickor
   - [ ] Poäng
   - [ ] Turordning, pass och byte
   - [ ] Spelslut och slutpoäng
