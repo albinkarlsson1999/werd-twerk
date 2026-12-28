@@ -13,7 +13,11 @@ Under utveckling, går inte att spela ännu.
   - [x] Brickpåse
   - [x] Bräde med bonusrutor
   - [x] Giltig placering av brickor
-  - [ ] Ord som bildas och poäng
+  - [x] Ord som bildas av ett drag
+  - [ ] Brickställ och byte av brickor
+  - [ ] Poäng
+  - [ ] Turordning, pass och byte
+  - [ ] Spelslut och slutpoäng
 - [ ] Svensk ordlista
 - [ ] Databas
 - [ ] API för partier och drag
