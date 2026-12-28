@@ -20,7 +20,7 @@ Projektet är också mitt första repo där jag använder Claude Code, så det s
 ## Kommandon
 - Starta frontend (utveckling): `npm run dev`
 - Bygga frontend: `npm run build`
-- Tester: `npm test` (i `server/`)
+- Tester: `npm test` (i `server/` och `client/`)
 
 ## Konventioner
 - Kod och variabelnamn på engelska.

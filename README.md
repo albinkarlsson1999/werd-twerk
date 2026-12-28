@@ -91,6 +91,7 @@ Länken till ditt parti är hemlig: den som har den kan spela som du.
 | `npm --prefix server run migrate` | Kör nya migreringar |
 | `docker compose stop` | Stoppar databasen utan att ta bort partierna |
 | `npm --prefix server run build:words` | Laddar ner och bygger ordlistan |
+| `npm --prefix client test` | Kör klientens tester |
 | `npm --prefix client run build` | Bygger klienten |
 | `npm --prefix client run lint` | Letar efter vanliga kodfel |
 
