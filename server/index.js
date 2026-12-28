@@ -1,11 +1,9 @@
-import express from 'express';
+import { createApp } from './api/app.js';
+import { loadDictionary } from './dictionary/dictionary.js';
+import { createMemoryStore } from './storage/memoryStore.js';
 
-const app = express();
 const port = process.env.PORT || 3000;
-
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
+const app = createApp({ store: createMemoryStore(), isValidWord: await loadDictionary() });
 
 app.listen(port, (error) => {
   if (error) throw error;

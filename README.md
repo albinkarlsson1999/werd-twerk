@@ -20,7 +20,7 @@ Under utveckling, går inte att spela ännu.
   - [x] Spelslut och slutpoäng
 - [x] Svensk ordlista
 - [ ] Databas
-- [ ] API för partier och drag
+- [x] API för partier och drag
 - [ ] Spelvy
 
 ## Spelregler
@@ -34,7 +34,7 @@ Under utveckling, går inte att spela ännu.
 - Partiet slutar när påsen är tom och en spelare har lagt sin sista bricka, efter tre pass i rad, eller när någon ger upp.
 - Om partiet slutar utan att någon ger upp dras poängen för kvarvarande brickor av. Den som blev av med alla sina brickor får motståndarens avdrag som pluspoäng.
 
-Reglerna finns som testade funktioner på servern, men är inte kopplade till spelvyn eller ordlistan ännu.
+Reglerna finns som testade funktioner på servern, och används av API:t med den svenska ordlistan. De är inte kopplade till någon spelvy ännu.
 
 ## Teknik
 
@@ -73,11 +73,33 @@ npm --prefix client run dev
 | `npm --prefix client run build` | Bygger klienten |
 | `npm --prefix client run lint` | Letar efter vanliga kodfel |
 
+## API
+
+Varje spelare får en egen hemlig nyckel (`token`) i stället för ett konto. Partier sparas bara i minnet ännu och försvinner när servern startas om.
+
+| Anrop | Gör |
+| --- | --- |
+| `POST /api/games` | Skapar ett parti. Svarar med `token` och en `inviteCode` till motståndaren |
+| `POST /api/games/join` | Går med i ett parti med `{ "inviteCode": "..." }`. Koden fungerar en gång |
+| `GET /api/games/:token` | Visar partiet, men aldrig motståndarens brickor |
+| `POST /api/games/:token/moves` | Gör ett drag |
+
+Ett drag är något av följande:
+
+```json
+{ "type": "play", "tiles": [{ "row": 7, "col": 7, "letter": "O", "isBlank": false }] }
+{ "type": "exchange", "letters": ["X", "_"] }
+{ "type": "pass" }
+{ "type": "resign" }
+```
+
 ## Struktur
 
 - `server/`: Express-backend
 - `server/game/`: spelreglerna, som rena funktioner med tester
 - `server/dictionary/`: bygger och läser in ordlistan
+- `server/api/`: API:t och vad varje spelare får se
+- `server/storage/`: lagring av partier
 - `client/`: React-frontend
 - `CLAUDE.md`: projektets instruktioner till Claude Code
 
