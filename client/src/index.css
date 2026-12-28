@@ -287,13 +287,27 @@ input {
 
 /* Game page */
 
+/* A column on phones, because the tray could not stick to the bottom inside a grid */
 .game {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
   width: 100%;
   max-width: 36rem;
   margin: 0 auto;
-  padding: 0.5rem 0.5rem 2rem;
+  padding: 0.5rem 0.5rem 0;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zoom-button {
+  min-height: 2.5rem;
+  padding-block: 0.25rem;
+  font-size: 0.9rem;
 }
 
 .game > * {
@@ -415,14 +429,27 @@ input {
   background: var(--background);
 }
 
-.table {
-  display: grid;
-  gap: 0.75rem;
+/* The board can be zoomed inside the frame. cqw makes the letters follow the size of the board. */
+.board-frame {
+  --zoom: 1;
+  flex: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #0a1f1a;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+  scrollbar-width: none;
+  /* One finger scrolls. Two fingers zoom the board, which is handled in useZoom. */
+  touch-action: pan-x pan-y;
 }
 
-/* cqw makes the letters follow the size of the board instead of the window */
-.table {
+.board-frame[data-zoomed='true'] {
+  overflow: auto;
+}
+
+.board-canvas {
   container-type: inline-size;
+  width: calc(100% * var(--zoom));
 }
 
 .board {
@@ -430,9 +457,64 @@ input {
   grid-template-columns: repeat(15, minmax(0, 1fr));
   gap: 0.3cqw;
   padding: 0.9cqw;
-  border-radius: 1.8cqw;
-  background: #0a1f1a;
-  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+}
+
+/* Dragging */
+
+.rack .tile-button,
+.square:has(.tile-own) {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.rack .tile-button:not(:disabled),
+.square:has(.tile-own) {
+  cursor: grab;
+}
+
+.dragged .tile {
+  opacity: 0.3;
+}
+
+.square-target {
+  outline: 0.2rem solid var(--accent);
+  outline-offset: -0.1rem;
+  filter: brightness(1.3);
+}
+
+.ghost {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: calc(var(--size) * 1.15);
+  height: calc(var(--size) * 1.15);
+  font-size: calc(var(--size) * 0.72);
+  pointer-events: none;
+}
+
+.ghost .tile {
+  box-shadow:
+    inset 0 -0.12em 0 var(--tile-edge),
+    0 0.4em 0.7em rgb(0 0 0 / 0.5);
+}
+
+/* The player's tiles and buttons, always at the bottom of the screen on a phone */
+.tray {
+  position: sticky;
+  z-index: 2;
+  order: 1;
+  bottom: 0;
+  display: grid;
+  gap: 0.5rem;
+  margin-inline: -0.5rem;
+  padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  background: var(--background);
+  box-shadow: 0 -0.5rem 1rem rgb(0 0 0 / 0.3);
+}
+
+.rack-area {
+  container-type: inline-size;
 }
 
 .square {
@@ -466,10 +548,6 @@ input {
 
 .board-active .square:not(:has(.tile)):hover {
   filter: brightness(1.3);
-}
-
-.square:has(.tile-own) {
-  cursor: pointer;
 }
 
 .square[data-square='7,7'] {
@@ -527,7 +605,6 @@ input {
 
 .action-play {
   grid-column: 1 / -1;
-  min-height: 3.25rem;
   font-size: 1.1rem;
 }
 
@@ -562,21 +639,41 @@ input {
 /* The board to the left and everything else to the right when there is room */
 @media (min-width: 60rem) {
   .game {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) 21rem;
-    grid-template-rows: repeat(5, auto) 1fr;
+    grid-template-rows: repeat(5, auto) 1fr auto;
     column-gap: 2rem;
     max-width: calc(min(46rem, 100dvh - 9rem) + 25rem);
     padding: 1.25rem 1rem;
   }
 
-  .game > * {
+  .game > *,
+  .actions {
     grid-column: 2;
   }
 
-  .game > .table {
+  .game > .board-frame {
     grid-column: 1;
-    grid-row: 1 / -1;
-    align-content: start;
+    grid-row: 1 / 7;
+    align-self: start;
+  }
+
+  /* Lets the rack go below the board and the buttons to the right */
+  .tray {
+    display: contents;
+  }
+
+  .rack-area {
+    grid-column: 1;
+    grid-row: 7;
+  }
+
+  .action-play {
+    min-height: 3.25rem;
+  }
+
+  .zoom-button {
+    display: none;
   }
 
   .legend {
@@ -636,8 +733,8 @@ dialog p {
   aspect-ratio: 1;
 }
 
-@media (max-width: 30rem) {
-  /* Too small to read on a phone. The rack still shows the points. */
+@container (max-width: 30rem) {
+  /* Too small to read, until the player zooms in. The rack always shows the points. */
   .board .tile-points {
     display: none;
   }

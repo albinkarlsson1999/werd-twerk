@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { shuffle, syncRack } from './rack.js'
+import { moveTile, shuffle, syncRack } from './rack.js'
 
 const letters = (rack) => rack.map(({ letter }) => letter).join('')
 
@@ -28,6 +28,21 @@ describe('shuffle', () => {
 
   test('handles an empty rack', () => {
     expect(shuffle([])).toEqual([])
+  })
+})
+
+describe('moveTile', () => {
+  const tiles = syncRack([], [...'ABCD'])
+  const [a, , c] = tiles
+
+  test('moves a tile in both directions', () => {
+    expect(letters(moveTile(tiles, a.id, c.id))).toBe('BCAD')
+    expect(letters(moveTile(tiles, c.id, a.id))).toBe('CABD')
+  })
+
+  test('changes nothing when a tile is missing or dropped on itself', () => {
+    expect(letters(moveTile(tiles, a.id, a.id))).toBe('ABCD')
+    expect(moveTile(tiles, a.id, -1)).toBe(tiles)
   })
 })
 

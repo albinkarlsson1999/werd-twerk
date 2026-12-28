@@ -13,6 +13,16 @@ export function syncRack(current, letters) {
   return [...kept, ...unmatched.map((letter) => ({ id: nextId++, letter }))]
 }
 
+// Moves a tile to the place where another tile is.
+export function moveTile(tiles, id, targetId) {
+  const from = tiles.findIndex((tile) => tile.id === id)
+  const to = tiles.findIndex((tile) => tile.id === targetId)
+  if (from === -1 || to === -1) return tiles
+  const moved = tiles.filter((tile) => tile.id !== id)
+  moved.splice(to, 0, tiles[from])
+  return moved
+}
+
 export function shuffle(tiles) {
   const shuffled = [...tiles]
   for (let i = shuffled.length - 1; i > 0; i--) {

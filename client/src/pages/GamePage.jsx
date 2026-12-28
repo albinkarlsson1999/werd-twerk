@@ -6,10 +6,13 @@ import { ExchangeDialog } from '../components/ExchangeDialog.jsx'
 import { InvitePanel } from '../components/InvitePanel.jsx'
 import { Rack } from '../components/Rack.jsx'
 import { Scoreboard } from '../components/Scoreboard.jsx'
+import { Tile } from '../components/Tile.jsx'
 import { BONUS_LABELS, END_REASONS, moveMessage } from '../lib/messages.js'
-import { shuffle, syncRack } from '../lib/rack.js'
+import { moveTile, shuffle, syncRack } from '../lib/rack.js'
 import { getSavedGames, saveGame } from '../lib/savedGames.js'
+import { useDrag } from '../lib/useDrag.js'
 import { useGame } from '../lib/useGame.js'
+import { useZoom } from '../lib/useZoom.js'
 
 const RESULTS = { won: 'Du vann!', lost: 'Du förlorade', draw: 'Oavgjort' }
 
@@ -25,6 +28,8 @@ export function GamePage({ token, rules }) {
   const [placed, setPlaced] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [dialog, setDialog] = useState(null)
+  const { frameRef, zoomed, toggleZoom } = useZoom()
+  const { dragged, targetKey, startDrag, ghostRef, handleClickCapture } = useDrag(handleDrop)
   const inviteCode = getSavedGames().find((saved) => saved.token === token)?.inviteCode
 
   // Remember games that were opened through their link too.
@@ -77,6 +82,31 @@ export function GamePage({ token, rules }) {
     setNotice(null)
   }
 
+  function placeFromRack(tile, row, col) {
+    if (tile.letter === rules.blank) setDialog({ type: 'blank', tile, row, col })
+    else place(tile, row, col, tile.letter, false)
+  }
+
+  function handleDragStart(event, tile) {
+    if (active && !sending) startDrag(event, tile)
+  }
+
+  function handleDrop(tile, target) {
+    if (!active || sending) return
+    const isOnBoard = placed.some(({ id }) => id === tile.id)
+
+    if (target.type === 'square') {
+      const { row, col } = target
+      const isTaken = game.board[row][col] || placed.some((own) => own.row === row && own.col === col)
+      if (isTaken) return
+      if (!isOnBoard) return placeFromRack(tile, row, col)
+      setPlaced((current) => current.map((own) => (own.id === tile.id ? { ...own, row, col } : own)))
+      return
+    }
+    if (isOnBoard) setPlaced((current) => current.filter(({ id }) => id !== tile.id))
+    if (target.type === 'rack') setRack((current) => moveTile(current, tile.id, target.id))
+  }
+
   function handleSquareClick(row, col, own) {
     if (!active || sending) return
     if (own) {
@@ -85,8 +115,7 @@ export function GamePage({ token, rules }) {
     }
     const tile = rack.find(({ id }) => id === selectedId)
     if (!tile || game.board[row][col]) return
-    if (tile.letter === rules.blank) setDialog({ type: 'blank', tile, row, col })
-    else place(tile, row, col, tile.letter, false)
+    placeFromRack(tile, row, col)
   }
 
   async function play() {
@@ -108,15 +137,18 @@ export function GamePage({ token, rules }) {
 
   const status = offline ? { kind: 'error', text: 'Ingen kontakt med servern. Försöker igen …' } : notice
   const hint = game.yourTurn
-    ? 'Välj en bricka och klicka sedan på en ruta.'
+    ? 'Dra dina brickor till brädet.'
     : 'Väntar på motståndaren. Du kan planera ditt nästa ord så länge.'
 
   return (
-    <main className="game">
+    <main className="game" onClickCapture={handleClickCapture}>
       <header className="game-header">
         <a className="brand" href="#/">
           Werd Twerk
         </a>
+        <button type="button" className="button zoom-button" onClick={toggleZoom}>
+          {zoomed ? 'Visa hela' : 'Zooma in'}
+        </button>
       </header>
 
       <Scoreboard game={game} />
@@ -138,71 +170,80 @@ export function GamePage({ token, rules }) {
 
       {active && !game.opponent.joined && inviteCode && <InvitePanel inviteCode={inviteCode} />}
 
-      <div className="table">
-        <Board
-          board={game.board}
-          placed={placed}
-          recent={recent}
-          rules={rules}
-          canPlace={selectedId !== null}
-          onSquareClick={handleSquareClick}
-        />
-        <Rack
-          tiles={rack}
-          usedIds={placed.map(({ id }) => id)}
-          selectedId={selectedId}
-          rules={rules}
-          disabled={!active || sending}
-          onSelect={(id) => setSelectedId((current) => (current === id ? null : id))}
-        />
-      </div>
+      <Board
+        board={game.board}
+        placed={placed}
+        recent={recent}
+        rules={rules}
+        canPlace={selectedId !== null}
+        draggedId={dragged?.id}
+        targetKey={targetKey}
+        frameRef={frameRef}
+        onSquareClick={handleSquareClick}
+        onDragStart={handleDragStart}
+      />
 
-      {active && (
-        <section className="actions" aria-label="Drag">
-          <button
-            type="button"
-            className="button button-primary action-play"
-            disabled={!canMove || placed.length === 0}
-            onClick={play}
-          >
-            {sending ? 'Skickar …' : 'Lägg ord'}
-          </button>
-          {placed.length > 0 ? (
-            <button type="button" className="button" disabled={sending} onClick={recall}>
-              Ångra
+      <div className="tray">
+        <div className="rack-area">
+          <Rack
+            tiles={rack}
+            usedIds={placed.map(({ id }) => id)}
+            selectedId={selectedId}
+            rules={rules}
+            disabled={!active || sending}
+            draggedId={dragged?.id}
+            onSelect={(id) => setSelectedId((current) => (current === id ? null : id))}
+            onDragStart={handleDragStart}
+          />
+        </div>
+
+        {active && (
+          <section className="actions" aria-label="Drag">
+            <button
+              type="button"
+              className="button button-primary action-play"
+              disabled={!canMove || placed.length === 0}
+              onClick={play}
+            >
+              {sending ? 'Skickar …' : 'Lägg ord'}
             </button>
-          ) : (
-            <button type="button" className="button" onClick={() => setRack(shuffle)}>
-              Blanda
+            {placed.length > 0 ? (
+              <button type="button" className="button" disabled={sending} onClick={recall}>
+                Ångra
+              </button>
+            ) : (
+              <button type="button" className="button" onClick={() => setRack(shuffle)}>
+                Blanda
+              </button>
+            )}
+            <button
+              type="button"
+              className="button"
+              disabled={!canMove || !canExchange}
+              title={canExchange ? undefined : 'Det måste finnas minst sju brickor i påsen'}
+              onClick={() => setDialog({ type: 'exchange' })}
+            >
+              Byt
             </button>
-          )}
-          <button
-            type="button"
-            className="button"
-            disabled={!canMove || !canExchange}
-            title={canExchange ? undefined : 'Det måste finnas minst sju brickor i påsen'}
-            onClick={() => setDialog({ type: 'exchange' })}
-          >
-            Byt
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={!canMove}
-            onClick={() => setDialog({ type: 'pass' })}
-          >
-            Passa
-          </button>
-          <button
-            type="button"
-            className="button button-quiet"
-            disabled={sending}
-            onClick={() => setDialog({ type: 'resign' })}
-          >
-            Ge upp
-          </button>
-        </section>
-      )}
+            <button
+              type="button"
+              className="button"
+              disabled={!canMove}
+              onClick={() => setDialog({ type: 'pass' })}
+            >
+              Passa
+            </button>
+            <button
+              type="button"
+              className="button button-quiet"
+              disabled={sending}
+              onClick={() => setDialog({ type: 'resign' })}
+            >
+              Ge upp
+            </button>
+          </section>
+        )}
+      </div>
 
       <ul className="legend" aria-label="Bonusrutor">
         {Object.entries(BONUS_LABELS).map(([bonus, { short, long }]) => (
@@ -214,6 +255,16 @@ export function GamePage({ token, rules }) {
           </li>
         ))}
       </ul>
+
+      {dragged && (
+        <div className="ghost" ref={ghostRef}>
+          <Tile
+            letter={dragged.letter === rules.blank ? '' : dragged.letter}
+            points={rules.points[dragged.letter]}
+            isBlank={dragged.isBlank}
+          />
+        </div>
+      )}
 
       {dialog?.type === 'blank' && (
         <BlankDialog
