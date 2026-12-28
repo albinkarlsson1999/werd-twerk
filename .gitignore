@@ -1,0 +1,13 @@
+# Installerade paket
+node_modules/
+
+# Hemligheter (.env.example är en mall utan riktiga värden)
+.env
+.env.*
+!.env.example
+
+# Byggresultat från Vite
+dist/
+
+# Loggfiler
+*.log
